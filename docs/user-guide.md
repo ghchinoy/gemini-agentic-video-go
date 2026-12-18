@@ -160,24 +160,32 @@ When enabling Agentic Video (`media_processing="agentic"`), token reporting shif
 | :--- | :---: | :---: | :--- |
 | `gemini-4-neon` | ✅ Supported | Static (1 FPS) | **Frontier Gemini 4 reasoning**: crisp multi-hop narrative synthesis and timestamp accuracy |
 | `gemini-4-carbon` | ✅ Supported | Static (1 FPS) | **Deep visual inspection**: fine-grained scene-cut segmentation, speaker identification, and visual grounding |
-| `gemini-4-argon` | ✅ Supported | Static (1 FPS) | **Pure-visual efficiency & multi-hop precision**: 2.06x faster and 77% fewer tokens on pure-visual GCS footage; multi-hop visual + transcript cross-verification |
-| `gemini-4-hydrogen` | ✅ Supported | Static (1 FPS) | **Fastest Gemini 4 model *(Default)***: low-latency multi-hop timeline navigation; also supports `minimal` thinking for rapid transcript triage |
-| `gemini-3.8-flash` | ✅ Supported | Static (1 FPS) | Fast timeline navigation, lean token footprint, interactive video Q&A |
+| `gemini-4-argon` | ✅ Supported | Static (1 FPS) | **Highest token efficiency on long footage**: lowest total tokens on both the 54m earnings call (`33.5K`) and pure-visual GCS footage (`48.1K`, 64% fewer than `3.8-flash`) |
+| `gemini-4-hydrogen` | ✅ Supported | Static (1 FPS) | **Fastest Gemini 4 model *(Default)***: fastest on short-form (`15.4s`) and pure-visual GCS footage (`1m 08.6s`, 2.1x faster than `3.8-flash`); also supports `minimal` thinking for rapid transcript triage |
+| `gemini-3.8-flash` | ✅ Supported | Static (1 FPS) | Fast timeline navigation, pure transcript triage (`0` video tokens on verbal queries), lean token footprint |
 | `gemini-3.5-flash-lite` | ✅ Supported | Static (1 FPS) | High-throughput, cost-sensitive transcript triage & metadata extraction (supports `minimal` thinking) |
 
 ### Empirical Multi-Model Shootout (`3.8-flash` & Gemini 4 Series)
 
+Measured on `google.golang.org/genai v1.84.0` (`--backend=enterprise`, `--location=global`, `--models=all`, `--stream=true`, parallel goroutines per scenario; 15/15 runs succeeded):
+
 | Scenario | Model | Mode | Wall-Clock | Total Tokens | Prompt | Tool-Use (`load_video`) | Thoughts | Output |
-| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-3.8-flash` | Agentic (`MEDIUM`) | `17.3s` | `4,655` | `256` | `2,457` (`VIDEO: 1.7K, TEXT: 0.7K`) | `1,022` | `920` |
-| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | **`gemini-4-hydrogen`** | **Agentic (`MEDIUM`)** | **`16.3s`** | `6,029` | `421` | `3,714` (`VIDEO: 2.4K, TEXT: 1.3K`) | `1,437` | `457` |
-| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-4-argon` | Agentic (`MEDIUM`) | `25.0s` | `6,775` | `421` | `5,340` (`VIDEO: 4.2K, TEXT: 1.2K`) | `422` | `592` |
-| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-4-carbon` | Agentic (`MEDIUM`) | `33.3s` | `5,680` | `421` | `3,623` (`VIDEO: 2.4K, TEXT: 1.2K`) | `1,001` | `635` |
-| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-4-neon` | Agentic (`MEDIUM`) | `27.0s` | `5,663` | `421` | `3,717` (`VIDEO: 2.4K, TEXT: 1.3K`) | `1,062` | `463` |
-| **Scenario 3: GCS Trailcam** (`gs://...`) | `gemini-3.8-flash` | Agentic (`HIGH`) | `4m 32.6s` | `211,965` | `92` | `203,131` (`VIDEO: 194.5K, TEXT: 8.6K`) | `6,881` | `1,861` |
-| **Scenario 3: GCS Trailcam** (`gs://...`) | **`gemini-4-argon`** | **Agentic (`HIGH`)** | **`2m 12.0s`** | **`48,825`** | `92` | **`42,110` (`VIDEO: 37.2K, TEXT: 4.9K`)** | **`3,980`** | `2,318` |
-| **Scenario 1: 54m Earnings Call** | `gemini-3.8-flash` | Agentic (`MEDIUM`) | `26.2s` | `34,413` | `95` | `13,907` (`TEXT: 13.9K`, 1 hop) | `19,930` | `481` |
-| **Scenario 1: 54m Earnings Call** | **`gemini-4-argon`** | **Agentic (`MEDIUM`)** | `4m 20.3s` | `69,138` | `95` | `49,311` (`VIDEO: 47.0K, TEXT: 2.3K`, 3 hops, `29.4K` cached) | `19,179` | `553` |
+| :--- | :--- | :--- | ---: | ---: | ---: | :--- | ---: | ---: |
+| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-3.8-flash` | Agentic (`MEDIUM`) | `20.1s` | **`4,200`** | `253` | `2,449` (`VIDEO: 1.7K, TEXT: 0.7K`, 3 hops) | `992` | `506` |
+| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | **`gemini-4-hydrogen`** | **Agentic (`MEDIUM`)** | **`15.4s`** | `6,073` | `418` | `3,752` (`VIDEO: 2.4K, TEXT: 1.3K`, 3 hops) | `1,487` | `416` |
+| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-4-argon` | Agentic (`MEDIUM`) | `41.7s` | `4,753` | `418` | `3,505` (`VIDEO: 2.4K, TEXT: 1.1K`, 3 hops) | `407` | `423` |
+| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-4-carbon` | Agentic (`MEDIUM`) | `44.9s` | `9,761` | `418` | `7,765` (`VIDEO: 5.7K, TEXT: 2.0K`, 4 hops, `0.7K` cached) | `1,105` | `473` |
+| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-4-neon` | Agentic (`MEDIUM`) | `23.3s` | `4,998` | `418` | `2,626` (`VIDEO: 1.3K, TEXT: 1.4K`, 3 hops) | `1,548` | `406` |
+| **Scenario 1: 54m Earnings Call** | **`gemini-3.8-flash`** | **Agentic (`MEDIUM`)** | **`19.6s`** | `34,093` | `271` | `13,885` (`TEXT: 13.9K`, 2 hops) | `18,627` | `1,310` |
+| **Scenario 1: 54m Earnings Call** | `gemini-4-hydrogen` | Agentic (`MEDIUM`) | `21.3s` | `55,904` | `435` | `35,754` (`VIDEO: 34.1K, TEXT: 1.7K`, 4 hops, `14.5K` cached) | `18,866` | `849` |
+| **Scenario 1: 54m Earnings Call** | **`gemini-4-argon`** | **Agentic (`MEDIUM`)** | `28.7s` | **`33,512`** | `435` | `14,454` (`VIDEO: 13.9K, TEXT: 0.5K`, 2 hops) | `17,990` | `633` |
+| **Scenario 1: 54m Earnings Call** | `gemini-4-carbon` | Agentic (`MEDIUM`) | `1m 02.1s` | `83,675` | `435` | `63,656` (`VIDEO: 60.2K, TEXT: 3.5K`, 7 hops, `14.5K` cached) | `18,324` | `1,260` |
+| **Scenario 1: 54m Earnings Call** | `gemini-4-neon` | Agentic (`MEDIUM`) | `30.1s` | `49,982` | `435` | `29,466` (`VIDEO: 28.1K, TEXT: 1.4K`, 3 hops, `12.5K` cached) | `19,393` | `688` |
+| **Scenario 3: GCS Trailcam** (`gs://...`) | `gemini-3.8-flash` | Agentic (`HIGH`) | `2m 24.1s` | `132,596` | `256` | `123,059` (`VIDEO: 111.6K, TEXT: 10.7K, AUDIO: 0.8K`, 9 hops) | `5,365` | `3,916` |
+| **Scenario 3: GCS Trailcam** (`gs://...`) | **`gemini-4-hydrogen`** | **Agentic (`HIGH`)** | **`1m 08.6s`** | `70,826` | `420` | `64,649` (`VIDEO: 57.5K, TEXT: 7.2K`, 11 hops, `33.9K` cached) | `3,842` | `1,915` |
+| **Scenario 3: GCS Trailcam** (`gs://...`) | **`gemini-4-argon`** | **Agentic (`HIGH`)** | `1m 29.3s` | **`48,082`** | `420` | **`43,374` (`VIDEO: 39.1K, TEXT: 4.3K`, 8 hops, `12.4K` cached)** | `2,554` | `1,734` |
+| **Scenario 3: GCS Trailcam** (`gs://...`) | `gemini-4-carbon` | Agentic (`HIGH`) | `6m 34.7s` | `294,804` | `420` | `278,114` (`VIDEO: 235.3K, TEXT: 42.8K`, 14 hops, `206.1K` cached) | `12,787` | `3,483` |
+| **Scenario 3: GCS Trailcam** (`gs://...`) | `gemini-4-neon` | Agentic (`HIGH`) | `2m 11.2s` | `91,383` | `420` | `83,261` (`VIDEO: 72.8K, TEXT: 10.4K`, 11 hops, `51.3K` cached) | `4,763` | `2,939` |
 
 ### Processing Modes Comparison
 

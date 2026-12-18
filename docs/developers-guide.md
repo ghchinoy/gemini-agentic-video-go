@@ -194,8 +194,8 @@ genConfig := &genai.GenerateContentConfig{
 | :--- | :--- | :--- |
 | **`gemini-4-neon`** | Frontier multimodal reasoning, complex visual & narrative analysis | **High-precision Gemini 4 reasoning**. Tight multi-hop timeline navigation with compact token budgets and crisp timestamp synthesis. |
 | **`gemini-4-carbon`** | Deep visual inspection, fine-grained scene segmentation, multi-hop verification | **Granular visual fidelity**. Excels at precise scene-cut timestamps, speaker identification, and detailed visual grounding. |
-| **`gemini-4-argon`** | Complex visual inspection, pure-visual GCS footage, multi-hop verification | **Highest visual efficiency on long visual footage**. 2.06x faster and 77% fewer tokens on pure-visual GCS videos; performs multi-hop transcript + slide verification with implicit context caching. |
-| **`gemini-4-hydrogen`** | General-purpose agentic video Q&A, fast timeline navigation *(Default)* | **Fastest Gemini 4 model & default engine**. Balances low latency, strong multi-hop navigation, and supports `ThinkingLevelMinimal` for ultra-low-latency transcript triage. |
+| **`gemini-4-argon`** | Complex visual inspection, pure-visual GCS footage, multi-hop verification | **Highest token efficiency on long footage**. Lowest total tokens on both the 54m earnings call (`33.5K`) and pure-visual GCS videos (`48.1K`, 64% fewer than `3.8-flash`) with implicit context caching. |
+| **`gemini-4-hydrogen`** | General-purpose agentic video Q&A, fast timeline navigation *(Default)* | **Fastest Gemini 4 model & default engine**. Fastest on short-form (`15.4s`) and pure-visual GCS footage (`1m 08.6s`, 2.1x faster than `3.8-flash`), and supports `ThinkingLevelMinimal` for ultra-low-latency transcript triage. |
 | **`gemini-3.8-flash`** | Interactive chat, latency-sensitive triage, short-form clips | **Fast single-hop timeline navigation**. Optimized speculative frame fetching and lean reasoning token budgets. |
 | **`gemini-3.5-flash-lite`** | High-throughput, cost-constrained transcript triage & metadata extraction | **Cost-effective lite tier**. Supports `ThinkingLevelMinimal` for lightweight batch extraction pipelines. |
 
