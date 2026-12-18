@@ -229,14 +229,14 @@ make run
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
-| `-m, --model` | `gemini-4-hydrogen` | Gemini model ID (`gemini-4-hydrogen`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-neon`, `gemini-3.8-flash`, `gemini-3.5-flash-lite`) |
+| `-m, --model` | `gemini-4-hydrogen` | Gemini model ID or alias (`models` lists registered IDs/aliases; any ad-hoc model ID is also accepted) |
 | `-p, --project` | `""` | Google Cloud Project ID (falls back to `GOOGLE_CLOUD_PROJECT` or `gcloud config`) |
 | `-l, --location` | `"global"` | Google Cloud Location / Region (defaults to `GOOGLE_CLOUD_LOCATION` or `"global"`) |
 | `-b, --backend` | `"enterprise"` | Client backend: `enterprise`, `vertex`, or `gemini` (API key) |
 | `--json` | `false` | Emit structured JSON output for Agent-to-Agent (A2A) and programmatic pipelines |
 | `--timeout` | `10m` | Per-command context execution timeout (e.g. `2m`, `5m`, `10m`) |
 | `--show-thoughts` | `false` | Display intermediate Think ➔ Act reasoning hops and tool-hop count (`example`, `run`, `multivideo`) |
-| `--stream` | `false` / `true` | Stream response tokens and live thought/hop progress via `GenerateContentStream` (`run`: default `false`; `compare`: default `true`) |
+| `--stream` | `false` / `true` | Stream response tokens and live thought/hop progress via `GenerateContentStream` (`run`: default `false`; `compare`/`matrix`: default `true`; works with `--json`) |
 | `--debug` | `false` | Enable structured debug logging (`log/slog`) of HTTP requests, TTFB, and streaming milestones to stderr |
 | `--log-file` | `""` | Write structured debug logs to a file path (auto-enables debug logging without cluttering the live TUI) |
 

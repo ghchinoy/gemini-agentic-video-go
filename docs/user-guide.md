@@ -194,14 +194,17 @@ Measured on `google.golang.org/genai v1.84.0` (`--backend=enterprise`, `--locati
 | **Static**<br>*(default)* | Single-pass ingestion at fixed **1 FPS** and **1 Kbps audio** with 1s timestamps. | All Gemini models | Baseline (~300 tokens/sec). Full ingestion required upfront. | • Clips < 2 min<br>• Requires simultaneous full audio & video<br>• Deterministic sampling<br>• Custom clipping (`start_offset`, `end_offset`) |
 | **Agentic** | Iterative timeline navigation; dynamically loads frames and audio on-demand. | `gemini-4-neon`<br>`gemini-4-carbon`<br>`gemini-4-argon`<br>`gemini-4-hydrogen`<br>`gemini-3.8-flash`<br>`gemini-3.5-flash-lite` | **70%–95% reduction** on long footage; seconds TTFB for transcript queries. | • Videos > 2 min (lectures, meetings, calls)<br>• Verbal / audio-first queries<br>• Localized visual search<br>• Fast-action clips needing high FPS<br>• Cross-video comparisons |
 
-### Multi-Model Shootout (`compare --models`)
-Compare cross-generation performance (`3.8-flash` + the Gemini 4 series) concurrently on the same video:
+### Multi-Model Shootout (`matrix` & `compare --models`)
+Reproduce the full 3-scenario benchmark matrix in one command, or run a single-video cross-model shootout concurrently:
 
 ```bash
-# Benchmark the Gemini 4 series (4-hydrogen, 4-argon, 4-carbon, 4-neon) in parallel:
+# Run the full 3-scenario matrix (Scenarios 4, 1, and 3) and output a Markdown table:
+./bin/gemini-agentic-video-go matrix --models="all" --markdown
+
+# Benchmark the Gemini 4 series (4-hydrogen, 4-argon, 4-carbon, 4-neon) on one video:
 ./bin/gemini-agentic-video-go compare --models="4"
 
-# Benchmark all supported generations (3.8-flash + Gemini 4 series) in parallel goroutines:
+# Benchmark all supported generations (3.8-flash + Gemini 4 series) on one video:
 ./bin/gemini-agentic-video-go compare --models="all"
 
 # Compare Flash/Hydrogen generations (3.8-flash, 4-hydrogen):

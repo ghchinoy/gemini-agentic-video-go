@@ -48,14 +48,15 @@ In this codebase, the didactic engine is completely decoupled from terminal styl
 
 ```
 internal/
-├── client/     # Pure Go: Google Cloud auth & genai.NewClient
-├── runner/     # Pure Go: Single-video, multi-video, and multi-turn execution
+├── client/     # Pure Go: Google Cloud auth, genai.NewClient & HTTP debug logging
+├── models/     # Pure Go: Central model registry, aliases, groups & capabilities
+├── runner/     # Pure Go: Single-video, multi-video, multi-turn, probe & matrix execution
 ├── telemetry/  # Pure Go: Token metric calculation and cost deltas
-├── catalog/    # Pure Go: Scenario definitions
+├── catalog/    # Pure Go: Preset tutorial scenarios and benchmark suite
 └── ui/         # Presentation layer: Lipgloss banners, badges, and tables (CLI only)
 ```
 
-You can copy `internal/runner`, `internal/client`, and `internal/telemetry` directly into headless HTTP services, gRPC backends, or Cloud Functions without dragging in any CLI presentation dependencies.
+You can copy `internal/runner`, `internal/models`, `internal/client`, and `internal/telemetry` directly into headless HTTP services, gRPC backends, or Cloud Functions without dragging in any CLI presentation dependencies.
 
 ---
 

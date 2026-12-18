@@ -60,23 +60,27 @@ and up to 96% token reduction compared to static frame ingestion.
 
 Powered by Google Gen AI SDK (google.golang.org/genai) and the Gemini 4 series
 (Hydrogen, Argon, Carbon, Neon) alongside Gemini 3.8 Flash.`,
-	Example: `  # List all built-in tutorial scenarios
+	Example: `  # List built-in tutorial scenarios or registered models
   gemini-agentic-video-go example list
+  gemini-agentic-video-go models
 
   # Run Scenario 4 (YouTube Shorts) with Gemini 4 Argon and X-Ray thought trace
-  gemini-agentic-video-go example 4 --model gemini-4-argon --show-thoughts
+  gemini-agentic-video-go example 4 --model argon --show-thoughts
 
   # Run an ad-hoc query with streaming output
   gemini-agentic-video-go run --video "https://www.youtube.com/shorts/y-mrGw1wW8E" --stream
 
-  # Benchmark the Gemini 4 series (hydrogen, argon, carbon, neon) in parallel
+  # Probe any model ID for live Agentic Video capabilities
+  gemini-agentic-video-go probe --model gemini-4-hydrogen
+
+  # Run the full 3-scenario benchmark matrix across all registered generations
+  gemini-agentic-video-go matrix --models all --markdown
+
+  # Compare models on a single video in parallel
   gemini-agentic-video-go compare --models 4 --video "https://www.youtube.com/shorts/y-mrGw1wW8E"
 
-  # Benchmark all supported models (3.8-flash + Gemini 4 series) in parallel
-  gemini-agentic-video-go compare --models all --video "https://www.youtube.com/shorts/y-mrGw1wW8E"
-
   # Emit structured JSON for automated pipelines / agents
-  gemini-agentic-video-go example list --json`,
+  gemini-agentic-video-go models --json`,
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 		modelFlag = models.CanonicalID(modelFlag)
 		return initDebugLogger()
