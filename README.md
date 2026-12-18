@@ -72,11 +72,11 @@ List all available tutorial scenarios or registered Gemini models:
 Run the full multi-scenario, multi-model benchmark matrix (Scenarios 4, 1, and 3) or probe any model's live Agentic Video capabilities:
 
 ```bash
-# Run the built-in 3-scenario matrix across 3.8-flash and the Gemini 4 series
+# Run the built-in 3-scenario matrix across 3.8-flash, the Gemini 4 series, and gemini-helium
 ./bin/gemini-agentic-video-go matrix --models="all" --markdown
 
 # Probe any registered or newly released model ID for live capabilities
-./bin/gemini-agentic-video-go probe --model="gemini-4-hydrogen"
+./bin/gemini-agentic-video-go probe --model="gemini-helium"
 ```
 
 Run a side-by-side performance benchmark comparing Agentic vs. Static (1 FPS) processing concurrently in parallel goroutines with live elapsed timers and token telemetry:
@@ -88,10 +88,10 @@ make compare
 
 # Compare across the Gemini 4 series (4-hydrogen, 4-argon, 4-carbon, 4-neon) in parallel:
 ./bin/gemini-agentic-video-go compare --models="4"
-# Compare all supported generations (3.8-flash + Gemini 4 series) in parallel goroutines:
+# Compare all supported generations (3.8-flash, Gemini 4 series, gemini-helium) in parallel goroutines:
 ./bin/gemini-agentic-video-go compare --models="all"
-# or Flash/Hydrogen-only (3.8-flash, 4-hydrogen): ./bin/gemini-agentic-video-go compare --models="flash"
-# or custom subset: ./bin/gemini-agentic-video-go compare --models="carbon,neon"
+# or Flash-tier only (3.8-flash, 4-hydrogen, gemini-helium): ./bin/gemini-agentic-video-go compare --models="flash"
+# or custom subset: ./bin/gemini-agentic-video-go compare --models="carbon,neon,helium"
 ```
 
 Compare two videos in a single prompt (multi-video comparative synthesis):
@@ -108,10 +108,10 @@ make multiturn
 # or: ./bin/gemini-agentic-video-go multiturn
 ```
 
-Switch models (e.g. `gemini-4-hydrogen`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-neon`, `gemini-3.8-flash`, or `gemini-3.5-flash-lite`) and inspect intermediate Think ➔ Act reasoning hops (`--show-thoughts`):
+Switch models (e.g. `gemini-4-hydrogen`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-neon`, `gemini-helium`, `gemini-3.8-flash`, or `gemini-3.5-flash-lite`) and inspect intermediate Think ➔ Act reasoning hops (`--show-thoughts`):
 
 ```bash
-./bin/gemini-agentic-video-go example 1 --model=gemini-3.8-flash
+./bin/gemini-agentic-video-go example 1 --model=gemini-helium
 ./bin/gemini-agentic-video-go example 3 --model=gemini-4-neon --show-thoughts
 ```
 

@@ -1,6 +1,6 @@
 # Gemini Agentic Video Understanding: Developer Guide & Architecture
 
-This comprehensive guide details the architecture, technical mechanisms, execution patterns, and operational considerations for building with **Agentic Video Understanding** in Go using the official Google Gen AI SDK (`google.golang.org/genai`) and the Gemini 4 series (`gemini-4-hydrogen`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-neon`), `gemini-3.8-flash`, and `gemini-3.5-flash-lite` models.
+This comprehensive guide details the architecture, technical mechanisms, execution patterns, and operational considerations for building with **Agentic Video Understanding** in Go using the official Google Gen AI SDK (`google.golang.org/genai`) and the Gemini 4 series (`gemini-4-hydrogen`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-neon`), `gemini-helium`, `gemini-3.8-flash`, and `gemini-3.5-flash-lite` models.
 
 > [!TIP]
 > Looking for copy-pasteable Go code examples, backend client factories, streaming patterns, and headless microservice architectures? See the companion **[`docs/developers-guide.md`](developers-guide.md)**.
@@ -158,41 +158,45 @@ When enabling Agentic Video (`media_processing="agentic"`), token reporting shif
 
 | Model ID | Agentic Video Support | Default Mode | Recommended Scenarios |
 | :--- | :---: | :---: | :--- |
-| `gemini-4-neon` | ✅ Supported | Static (1 FPS) | **Frontier Gemini 4 reasoning**: crisp multi-hop narrative synthesis and timestamp accuracy |
-| `gemini-4-carbon` | ✅ Supported | Static (1 FPS) | **Deep visual inspection**: fine-grained scene-cut segmentation, speaker identification, and visual grounding |
-| `gemini-4-argon` | ✅ Supported | Static (1 FPS) | **Highest token efficiency on long footage**: lowest total tokens on both the 54m earnings call (`33.5K`) and pure-visual GCS footage (`48.1K`, 64% fewer than `3.8-flash`) |
-| `gemini-4-hydrogen` | ✅ Supported | Static (1 FPS) | **Fastest Gemini 4 model *(Default)***: fastest on short-form (`15.4s`) and pure-visual GCS footage (`1m 08.6s`, 2.1x faster than `3.8-flash`); also supports `minimal` thinking for rapid transcript triage |
-| `gemini-3.8-flash` | ✅ Supported | Static (1 FPS) | Fast timeline navigation, pure transcript triage (`0` video tokens on verbal queries), lean token footprint |
+| `gemini-4-neon` | ✅ Supported | Static (1 FPS) | **Frontier Gemini 4 reasoning**: crisp multi-hop narrative synthesis, tightest token budget on short-form (`4.0K`), and strong timestamp accuracy |
+| `gemini-4-carbon` | ✅ Supported | Static (1 FPS) | **Deep visual inspection**: fine-grained scene-cut segmentation, speaker identification, and detailed visual grounding |
+| `gemini-4-argon` | ✅ Supported | Static (1 FPS) | **Lean long-form & visual efficiency**: lowest total tokens on the 54m earnings call (`33.5K`, 1 hop) and 53% fewer tokens than `3.8-flash` on GCS trailcam |
+| `gemini-4-hydrogen` | ✅ Supported | Static (1 FPS) | **Fast Gemini 4 default *(Default)***: balanced low-latency multi-hop timeline navigation (`1m 13.6s` on GCS trailcam); supports `minimal` thinking |
+| `gemini-helium` | ✅ Supported | Static (1 FPS) | **Ultra-fast flash-tier model**: fastest on short-form (`12.1s`) and pure-visual GCS footage (`48.4s`, **3.2x faster** and **81% fewer tokens** than `3.8-flash`); supports `minimal` thinking |
+| `gemini-3.8-flash` | ✅ Supported | Static (1 FPS) | Fast timeline navigation, pure transcript triage (`0` video tokens, `18.0s` on 54m earnings call), lean token footprint |
 | `gemini-3.5-flash-lite` | ✅ Supported | Static (1 FPS) | High-throughput, cost-sensitive transcript triage & metadata extraction (supports `minimal` thinking) |
 
-### Empirical Multi-Model Shootout (`3.8-flash` & Gemini 4 Series)
+### Empirical Multi-Model Shootout (`3.8-flash`, Gemini 4 Series & `gemini-helium`)
 
-Measured on `google.golang.org/genai v1.84.0` (`--backend=enterprise`, `--location=global`, `--models=all`, `--stream=true`, parallel goroutines per scenario; 15/15 runs succeeded):
+Measured via `gemini-agentic-video-go matrix --models=all` on `google.golang.org/genai v1.84.0` (`--backend=enterprise`, `--location=global`, `--stream=true`, parallel goroutines per scenario; 18/18 runs succeeded):
 
 | Scenario | Model | Mode | Wall-Clock | Total Tokens | Prompt | Tool-Use (`load_video`) | Thoughts | Output |
 | :--- | :--- | :--- | ---: | ---: | ---: | :--- | ---: | ---: |
-| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-3.8-flash` | Agentic (`MEDIUM`) | `20.1s` | **`4,200`** | `253` | `2,449` (`VIDEO: 1.7K, TEXT: 0.7K`, 3 hops) | `992` | `506` |
-| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | **`gemini-4-hydrogen`** | **Agentic (`MEDIUM`)** | **`15.4s`** | `6,073` | `418` | `3,752` (`VIDEO: 2.4K, TEXT: 1.3K`, 3 hops) | `1,487` | `416` |
-| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-4-argon` | Agentic (`MEDIUM`) | `41.7s` | `4,753` | `418` | `3,505` (`VIDEO: 2.4K, TEXT: 1.1K`, 3 hops) | `407` | `423` |
-| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-4-carbon` | Agentic (`MEDIUM`) | `44.9s` | `9,761` | `418` | `7,765` (`VIDEO: 5.7K, TEXT: 2.0K`, 4 hops, `0.7K` cached) | `1,105` | `473` |
-| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-4-neon` | Agentic (`MEDIUM`) | `23.3s` | `4,998` | `418` | `2,626` (`VIDEO: 1.3K, TEXT: 1.4K`, 3 hops) | `1,548` | `406` |
-| **Scenario 1: 54m Earnings Call** | **`gemini-3.8-flash`** | **Agentic (`MEDIUM`)** | **`19.6s`** | `34,093` | `271` | `13,885` (`TEXT: 13.9K`, 2 hops) | `18,627` | `1,310` |
-| **Scenario 1: 54m Earnings Call** | `gemini-4-hydrogen` | Agentic (`MEDIUM`) | `21.3s` | `55,904` | `435` | `35,754` (`VIDEO: 34.1K, TEXT: 1.7K`, 4 hops, `14.5K` cached) | `18,866` | `849` |
-| **Scenario 1: 54m Earnings Call** | **`gemini-4-argon`** | **Agentic (`MEDIUM`)** | `28.7s` | **`33,512`** | `435` | `14,454` (`VIDEO: 13.9K, TEXT: 0.5K`, 2 hops) | `17,990` | `633` |
-| **Scenario 1: 54m Earnings Call** | `gemini-4-carbon` | Agentic (`MEDIUM`) | `1m 02.1s` | `83,675` | `435` | `63,656` (`VIDEO: 60.2K, TEXT: 3.5K`, 7 hops, `14.5K` cached) | `18,324` | `1,260` |
-| **Scenario 1: 54m Earnings Call** | `gemini-4-neon` | Agentic (`MEDIUM`) | `30.1s` | `49,982` | `435` | `29,466` (`VIDEO: 28.1K, TEXT: 1.4K`, 3 hops, `12.5K` cached) | `19,393` | `688` |
-| **Scenario 3: GCS Trailcam** (`gs://...`) | `gemini-3.8-flash` | Agentic (`HIGH`) | `2m 24.1s` | `132,596` | `256` | `123,059` (`VIDEO: 111.6K, TEXT: 10.7K, AUDIO: 0.8K`, 9 hops) | `5,365` | `3,916` |
-| **Scenario 3: GCS Trailcam** (`gs://...`) | **`gemini-4-hydrogen`** | **Agentic (`HIGH`)** | **`1m 08.6s`** | `70,826` | `420` | `64,649` (`VIDEO: 57.5K, TEXT: 7.2K`, 11 hops, `33.9K` cached) | `3,842` | `1,915` |
-| **Scenario 3: GCS Trailcam** (`gs://...`) | **`gemini-4-argon`** | **Agentic (`HIGH`)** | `1m 29.3s` | **`48,082`** | `420` | **`43,374` (`VIDEO: 39.1K, TEXT: 4.3K`, 8 hops, `12.4K` cached)** | `2,554` | `1,734` |
-| **Scenario 3: GCS Trailcam** (`gs://...`) | `gemini-4-carbon` | Agentic (`HIGH`) | `6m 34.7s` | `294,804` | `420` | `278,114` (`VIDEO: 235.3K, TEXT: 42.8K`, 14 hops, `206.1K` cached) | `12,787` | `3,483` |
-| **Scenario 3: GCS Trailcam** (`gs://...`) | `gemini-4-neon` | Agentic (`HIGH`) | `2m 11.2s` | `91,383` | `420` | `83,261` (`VIDEO: 72.8K, TEXT: 10.4K`, 11 hops, `51.3K` cached) | `4,763` | `2,939` |
+| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-3.8-flash` | Agentic (`MEDIUM`) | `19.3s` | `4,220` | `253` | `2,442` (`VIDEO: 1.7K, TEXT: 726`, 2 hops) | `933` | `592` |
+| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-4-hydrogen` | Agentic (`MEDIUM`) | `14.9s` | `5,826` | `418` | `3,801` (`VIDEO: 2.4K, TEXT: 1.4K`, 2 hops) | `1,164` | `443` |
+| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-4-argon` | Agentic (`MEDIUM`) | `21.1s` | `4,717` | `418` | `3,511` (`VIDEO: 2.4K, TEXT: 1.1K`, 2 hops) | `401` | `387` |
+| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | `gemini-4-carbon` | Agentic (`MEDIUM`) | `1m 02.3s` | `15,706` | `418` | `12,836` (`VIDEO: 8.8K, TEXT: 4.0K`, 5 hops, `3.5K` cached) | `1,797` | `655` |
+| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | **`gemini-4-neon`** | Agentic (`MEDIUM`) | `16.4s` | **`4,007`** | `418` | `2,546` (`VIDEO: 1.3K, TEXT: 1.3K`, 2 hops) | `635` | `408` |
+| **Scenario 4: YouTube Short** (`y-mrGw1wW8E`) | **`gemini-helium`** | **Agentic (`MEDIUM`)** | **`12.1s`** | `4,690` | `418` | `2,836` (`VIDEO: 1.5K, TEXT: 1.3K`, 2 hops) | `1,001` | `435` |
+| **Scenario 1: 54m Earnings Call** | **`gemini-3.8-flash`** | **Agentic (`MEDIUM`)** | **`18.0s`** | `34,168` | `271` | `13,886` (`TEXT: 13.9K`, 1 hop) | `18,669` | `1,342` |
+| **Scenario 1: 54m Earnings Call** | `gemini-4-hydrogen` | Agentic (`MEDIUM`) | `30.0s` | `50,488` | `435` | `30,083` (`VIDEO: 28.6K, TEXT: 1.5K`, 3 hops, `12.4K` cached) | `19,205` | `765` |
+| **Scenario 1: 54m Earnings Call** | **`gemini-4-argon`** | **Agentic (`MEDIUM`)** | `29.3s` | **`33,544`** | `435` | `14,313` (`VIDEO: 13.8K, TEXT: 506`, 1 hop) | `18,144` | `652` |
+| **Scenario 1: 54m Earnings Call** | `gemini-4-carbon` | Agentic (`MEDIUM`) | `1m 10.0s` | `83,460` | `435` | `62,807` (`VIDEO: 59.3K, TEXT: 3.5K`, 5 hops, `31.7K` cached) | `18,473` | `1,745` |
+| **Scenario 1: 54m Earnings Call** | `gemini-4-neon` | Agentic (`MEDIUM`) | `27.5s` | `35,376` | `435` | `14,590` (`VIDEO: 14.0K, TEXT: 584`, 1 hop) | `19,775` | `576` |
+| **Scenario 1: 54m Earnings Call** | `gemini-helium` | Agentic (`MEDIUM`) | `29.2s` | `34,340` | `435` | `14,306` (`VIDEO: 13.7K, TEXT: 572`, 1 hop) | `18,971` | `628` |
+| **Scenario 3: GCS Trailcam** (`gs://...`) | `gemini-3.8-flash` | Agentic (`HIGH`) | `2m 35.8s` | `162,617` | `256` | `154,778` (`VIDEO: 140.4K, TEXT: 14.3K`, 9 hops) | `4,428` | `3,155` |
+| **Scenario 3: GCS Trailcam** (`gs://...`) | `gemini-4-hydrogen` | Agentic (`HIGH`) | `1m 13.6s` | `92,595` | `420` | `84,486` (`VIDEO: 74.4K, TEXT: 10.1K`, 9 hops, `56.7K` cached) | `5,198` | `2,491` |
+| **Scenario 3: GCS Trailcam** (`gs://...`) | `gemini-4-argon` | Agentic (`HIGH`) | `2m 02.1s` | `75,937` | `420` | `70,050` (`VIDEO: 64.6K, TEXT: 5.4K`, 4 hops, `34.9K` cached) | `3,655` | `1,812` |
+| **Scenario 3: GCS Trailcam** (`gs://...`) | `gemini-4-carbon` | Agentic (`HIGH`) | `5m 57.4s` | `196,821` | `420` | `180,318` (`VIDEO: 157.9K, TEXT: 22.5K`, 14 hops, `107.6K` cached) | `12,090` | `3,993` |
+| **Scenario 3: GCS Trailcam** (`gs://...`) | `gemini-4-neon` | Agentic (`HIGH`) | `2m 12.7s` | `73,128` | `420` | `66,735` (`VIDEO: 56.0K, TEXT: 10.7K`, 8 hops, `36.9K` cached) | `3,449` | `2,524` |
+| **Scenario 3: GCS Trailcam** (`gs://...`) | **`gemini-helium`** | **Agentic (`HIGH`)** | **`48.4s`** | **`30,528`** | `420` | **`21,306` (`VIDEO: 17.0K, TEXT: 4.3K`, 8 hops, `7.0K` cached)** | `6,099` | `2,703` |
 
 ### Processing Modes Comparison
 
 | Mode | Description | Supported Models | Token Efficiency | When to Use |
 | :--- | :--- | :--- | :--- | :--- |
 | **Static**<br>*(default)* | Single-pass ingestion at fixed **1 FPS** and **1 Kbps audio** with 1s timestamps. | All Gemini models | Baseline (~300 tokens/sec). Full ingestion required upfront. | • Clips < 2 min<br>• Requires simultaneous full audio & video<br>• Deterministic sampling<br>• Custom clipping (`start_offset`, `end_offset`) |
-| **Agentic** | Iterative timeline navigation; dynamically loads frames and audio on-demand. | `gemini-4-neon`<br>`gemini-4-carbon`<br>`gemini-4-argon`<br>`gemini-4-hydrogen`<br>`gemini-3.8-flash`<br>`gemini-3.5-flash-lite` | **70%–95% reduction** on long footage; seconds TTFB for transcript queries. | • Videos > 2 min (lectures, meetings, calls)<br>• Verbal / audio-first queries<br>• Localized visual search<br>• Fast-action clips needing high FPS<br>• Cross-video comparisons |
+| **Agentic** | Iterative timeline navigation; dynamically loads frames and audio on-demand. | `gemini-4-neon`<br>`gemini-4-carbon`<br>`gemini-4-argon`<br>`gemini-4-hydrogen`<br>`gemini-helium`<br>`gemini-3.8-flash`<br>`gemini-3.5-flash-lite` | **70%–95% reduction** on long footage; seconds TTFB for transcript queries. | • Videos > 2 min (lectures, meetings, calls)<br>• Verbal / audio-first queries<br>• Localized visual search<br>• Fast-action clips needing high FPS<br>• Cross-video comparisons |
 
 ### Multi-Model Shootout (`matrix` & `compare --models`)
 Reproduce the full 3-scenario benchmark matrix in one command, or run a single-video cross-model shootout concurrently:
@@ -204,14 +208,14 @@ Reproduce the full 3-scenario benchmark matrix in one command, or run a single-v
 # Benchmark the Gemini 4 series (4-hydrogen, 4-argon, 4-carbon, 4-neon) on one video:
 ./bin/gemini-agentic-video-go compare --models="4"
 
-# Benchmark all supported generations (3.8-flash + Gemini 4 series) on one video:
+# Benchmark all supported generations (3.8-flash, Gemini 4 series, gemini-helium) on one video:
 ./bin/gemini-agentic-video-go compare --models="all"
 
-# Compare Flash/Hydrogen generations (3.8-flash, 4-hydrogen):
+# Compare Flash-tier models (3.8-flash, 4-hydrogen, gemini-helium):
 ./bin/gemini-agentic-video-go compare --models="flash"
 
 # Or any custom subset:
-./bin/gemini-agentic-video-go compare --models="carbon,neon"
+./bin/gemini-agentic-video-go compare --models="carbon,neon,helium"
 ```
 
 ---
@@ -298,7 +302,7 @@ Try the built-in multi-turn demonstration:
    - `HIGH`: Dense visual QA, split-second action/sports analysis, or complex multi-step reasoning across 60+ min videos.
    - `MEDIUM` (Default): Optimal balance of latency, cost, and retrieval quality for general video Q&A, meeting summaries, and timestamp indexing.
    - `LOW`: Fast transcript/caption searches and metadata extraction.
-   - *Note: `thinking_level="minimal"` is not supported on `gemini-4-neon`, `gemini-4-carbon`, `gemini-4-argon`, or `gemini-3.8-flash` and is rejected upfront with an actionable hint. It is supported on `gemini-4-hydrogen` and `gemini-3.5-flash-lite`.*
+   - *Note: `thinking_level="minimal"` is not supported on `gemini-4-neon`, `gemini-4-carbon`, `gemini-4-argon`, or `gemini-3.8-flash` and is rejected upfront with an actionable hint. It is supported on `gemini-4-hydrogen`, `gemini-helium`, and `gemini-3.5-flash-lite`.*
 
 ---
 
@@ -326,7 +330,7 @@ gemini-agentic-video-go [command] [flags]
 ```
 
 ### Global Flags
-- `-m, --model string`: Model ID (default `"gemini-4-hydrogen"`; supports `"gemini-4-hydrogen"`, `"gemini-4-argon"`, `"gemini-4-carbon"`, `"gemini-4-neon"`, `"gemini-3.8-flash"`, `"gemini-3.5-flash-lite"`).
+- `-m, --model string`: Model ID or alias (default `"gemini-4-hydrogen"`; registered: `"gemini-4-hydrogen"`, `"gemini-4-argon"`, `"gemini-4-carbon"`, `"gemini-4-neon"`, `"gemini-helium"`, `"gemini-3.8-flash"`, `"gemini-3.5-flash-lite"`; any ad-hoc model ID is also accepted).
 - `-p, --project string`: Google Cloud project ID (defaults to `GOOGLE_CLOUD_PROJECT` or active `gcloud` config).
 - `-l, --location string`: Location / region (defaults to `GOOGLE_CLOUD_LOCATION` or `"global"`).
 - `-b, --backend string`: Backend: `"enterprise"` (default), `"vertex"`, or `"gemini"` (API key).

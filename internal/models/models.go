@@ -97,6 +97,15 @@ var registry = []Spec{
 		Summary:                 "Frontier Gemini 4 narrative synthesis and timestamp accuracy",
 	},
 	{
+		ID:                      "gemini-helium",
+		Aliases:                 []string{"helium"},
+		Groups:                  []string{"all", "generations", "flash"},
+		Tier:                    TierStable,
+		SupportsMinimalThinking: true,
+		Icon:                    "🎈",
+		Summary:                 "Ultra-fast flash-tier model with lean tokens; supports minimal thinking",
+	},
+	{
 		ID:                      "gemini-3.5-flash-lite",
 		Aliases:                 []string{"3.5", "lite", "3.5-lite"},
 		Groups:                  []string{"lite"},

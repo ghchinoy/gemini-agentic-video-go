@@ -38,14 +38,14 @@ var (
 var compareCmd = &cobra.Command{
 	Use:     "compare",
 	GroupID: groupBenchmarking,
-	Short:   "Benchmark processing modes (Agentic vs. Static) or models (3.8-flash & Gemini 4 series)",
+	Short:   "Benchmark processing modes (Agentic vs. Static) or models (3.8-flash, Gemini 4 series, helium)",
 	Long: `Executes side-by-side performance comparisons on the same video:
 
 1. Mode Comparison (Default): Compares Agentic timeline navigation vs. Static 1 FPS
    frame ingestion on a single model (gemini-4-hydrogen by default).
 2. Model Comparison (--models): Compares multiple model generations (e.g. 3.8-flash,
-   4-hydrogen, 4-argon, 4-carbon, 4-neon) running Agentic video understanding
-   concurrently in parallel goroutines.`,
+   4-hydrogen, 4-argon, 4-carbon, 4-neon, gemini-helium) running Agentic video
+   understanding concurrently in parallel goroutines.`,
 	Example: `  # Benchmark Agentic vs. Static 1-FPS concurrently on the default 54m earnings call
   gemini-agentic-video-go compare
 

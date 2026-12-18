@@ -24,7 +24,7 @@ A comprehensive, code-first guide to building production applications, microserv
 Agentic Video Understanding transforms how multimodal models process video:
 
 - **Static Ingestion (Traditional)**: Decodes all video frames upfront at 1 FPS (~300 tokens per second of video). An hour of video costs ~1,000,000 tokens before reasoning begins.
-- **Agentic Navigation (Native Gemini 4 Series & 3.8 Flash)**: The model receives **0 video frames** in the initial prompt. It is equipped with an internal `load_video` tool that dynamically seeks, scrubs, and inspects video timestamps on demand in an autonomous **Think ➔ Act ➔ Observe** loop.
+- **Agentic Navigation (Native Gemini 4 Series, Helium & 3.8 Flash)**: The model receives **0 video frames** in the initial prompt. It is equipped with an internal `load_video` tool that dynamically seeks, scrubs, and inspects video timestamps on demand in an autonomous **Think ➔ Act ➔ Observe** loop.
 
 ```mermaid
 sequenceDiagram
@@ -188,16 +188,17 @@ genConfig := &genai.GenerateContentConfig{
 | **Low** | `genai.ThinkingLevelLow` | Simple factual retrieval with low reasoning complexity. |
 
 > [!NOTE]
-> `ThinkingLevelMinimal` is not supported on `gemini-4-neon`, `gemini-4-carbon`, `gemini-4-argon`, or `gemini-3.8-flash` and is rejected upfront with an actionable hint. `ThinkingLevelMinimal` is supported on `gemini-4-hydrogen` and `gemini-3.5-flash-lite`.
+> `ThinkingLevelMinimal` is not supported on `gemini-4-neon`, `gemini-4-carbon`, `gemini-4-argon`, or `gemini-3.8-flash` and is rejected upfront with an actionable hint. `ThinkingLevelMinimal` is supported on `gemini-4-hydrogen`, `gemini-helium`, and `gemini-3.5-flash-lite`.
 
 ### Model Architecture & Generation Selection
 | Model Generation | Recommended Use Case | Agentic Video Characteristics |
 | :--- | :--- | :--- |
-| **`gemini-4-neon`** | Frontier multimodal reasoning, complex visual & narrative analysis | **High-precision Gemini 4 reasoning**. Tight multi-hop timeline navigation with compact token budgets and crisp timestamp synthesis. |
+| **`gemini-4-neon`** | Frontier multimodal reasoning, complex visual & narrative analysis | **High-precision Gemini 4 reasoning**. Tight multi-hop timeline navigation with compact token budgets (`4.0K` on short-form) and crisp timestamp synthesis. |
 | **`gemini-4-carbon`** | Deep visual inspection, fine-grained scene segmentation, multi-hop verification | **Granular visual fidelity**. Excels at precise scene-cut timestamps, speaker identification, and detailed visual grounding. |
-| **`gemini-4-argon`** | Complex visual inspection, pure-visual GCS footage, multi-hop verification | **Highest token efficiency on long footage**. Lowest total tokens on both the 54m earnings call (`33.5K`) and pure-visual GCS videos (`48.1K`, 64% fewer than `3.8-flash`) with implicit context caching. |
-| **`gemini-4-hydrogen`** | General-purpose agentic video Q&A, fast timeline navigation *(Default)* | **Fastest Gemini 4 model & default engine**. Fastest on short-form (`15.4s`) and pure-visual GCS footage (`1m 08.6s`, 2.1x faster than `3.8-flash`), and supports `ThinkingLevelMinimal` for ultra-low-latency transcript triage. |
-| **`gemini-3.8-flash`** | Interactive chat, latency-sensitive triage, short-form clips | **Fast single-hop timeline navigation**. Optimized speculative frame fetching and lean reasoning token budgets. |
+| **`gemini-4-argon`** | Complex visual inspection, pure-visual GCS footage, multi-hop verification | **Lean long-form & visual efficiency**. Lowest total tokens on the 54m earnings call (`33.5K`, 1 hop) and 53% fewer tokens than `3.8-flash` on pure-visual GCS videos with implicit context caching. |
+| **`gemini-4-hydrogen`** | General-purpose agentic video Q&A, fast timeline navigation *(Default)* | **Fast Gemini 4 default engine**. Balances low latency (`1m 13.6s` on pure-visual GCS footage), strong multi-hop navigation, and supports `ThinkingLevelMinimal` for ultra-low-latency transcript triage. |
+| **`gemini-helium`** | Ultra-fast flash-tier visual QA, short-form clips, low-cost pure-visual footage | **Fastest & leanest flash-tier visual navigator**. Fastest on short-form (`12.1s`) and pure-visual GCS footage (`48.4s`, 3.2x faster and 81% fewer tokens than `3.8-flash`); supports `ThinkingLevelMinimal` and exposes frame sampling rates in thought summaries. |
+| **`gemini-3.8-flash`** | Interactive chat, latency-sensitive triage, short-form clips | **Fast single-hop transcript triage**. Bypasses video frame decoding (`0` video tokens, `18.0s`) on verbal queries with lean reasoning token budgets. |
 | **`gemini-3.5-flash-lite`** | High-throughput, cost-constrained transcript triage & metadata extraction | **Cost-effective lite tier**. Supports `ThinkingLevelMinimal` for lightweight batch extraction pipelines. |
 
 ---

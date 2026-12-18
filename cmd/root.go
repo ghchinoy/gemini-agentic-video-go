@@ -59,7 +59,7 @@ Think ➔ Act ➔ Observe dynamic timeline navigation, sub-second precision,
 and up to 96% token reduction compared to static frame ingestion.
 
 Powered by Google Gen AI SDK (google.golang.org/genai) and the Gemini 4 series
-(Hydrogen, Argon, Carbon, Neon) alongside Gemini 3.8 Flash.`,
+(Hydrogen, Argon, Carbon, Neon) alongside Gemini Helium and Gemini 3.8 Flash.`,
 	Example: `  # List built-in tutorial scenarios or registered models
   gemini-agentic-video-go example list
   gemini-agentic-video-go models
