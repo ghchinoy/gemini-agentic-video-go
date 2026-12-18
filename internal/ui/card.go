@@ -106,12 +106,12 @@ func RenderTelemetryCard(usage *genai.GenerateContentResponseUsageMetadata, mode
 	return CardBox.Render(content)
 }
 
-// RenderThoughtsCard formats intermediate Think -> Act reasoning hops into an X-Ray inspector card.
+// RenderThoughtsCard formats intermediate Think -> Act reasoning hops into the X-Ray inspector card.
 func RenderThoughtsCard(thoughts []string, hops int) string {
 	return RenderThoughtsCardWithUsage(thoughts, hops, 0)
 }
 
-// RenderThoughtsCardWithUsage formats intermediate Think -> Act reasoning hops into an X-Ray
+// RenderThoughtsCardWithUsage formats intermediate Think -> Act reasoning hops into the X-Ray
 // inspector card, surfacing reasoning token counts when a model omits text thought summaries.
 func RenderThoughtsCardWithUsage(thoughts []string, hops int, thoughtTokens int32) string {
 	if len(thoughts) == 0 && hops == 0 && thoughtTokens == 0 {
