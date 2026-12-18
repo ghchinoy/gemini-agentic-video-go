@@ -16,9 +16,9 @@ package cmd
 
 import (
 	"fmt"
-	"strings"
 	"time"
 
+	"github.com/ghchinoy/gemini-agentic-video-go/internal/models"
 	"github.com/ghchinoy/gemini-agentic-video-go/internal/runner"
 	"github.com/ghchinoy/gemini-agentic-video-go/internal/ui"
 	"github.com/spf13/cobra"
@@ -237,50 +237,7 @@ func totalTokens(result *runner.Result) int32 {
 }
 
 func resolveModelsList(flagVal string) []string {
-	if flagVal == "" {
-		return nil
-	}
-	raw := strings.Split(flagVal, ",")
-	var resolved []string
-	seen := make(map[string]bool)
-	add := func(ids ...string) {
-		for _, id := range ids {
-			if !seen[id] {
-				seen[id] = true
-				resolved = append(resolved, id)
-			}
-		}
-	}
-
-	for _, item := range raw {
-		item = strings.TrimSpace(item)
-		if item == "" {
-			continue
-		}
-		switch strings.ToLower(item) {
-		case "flash":
-			add("gemini-3.8-flash", "gemini-4-hydrogen")
-		case "4", "gemini-4":
-			add("gemini-4-hydrogen", "gemini-4-argon", "gemini-4-carbon", "gemini-4-neon")
-		case "all", "generations":
-			add("gemini-3.8-flash", "gemini-4-hydrogen", "gemini-4-argon", "gemini-4-carbon", "gemini-4-neon")
-		case "3.5", "lite", "3.5-lite", "gemini-3.5-flash-lite":
-			add("gemini-3.5-flash-lite")
-		case "3.8", "gemini-3.8", "gemini-3.8-flash":
-			add("gemini-3.8-flash")
-		case "hydrogen", "4-hydrogen", "gemini-4-hydrogen":
-			add("gemini-4-hydrogen")
-		case "argon", "4-argon", "gemini-4-argon":
-			add("gemini-4-argon")
-		case "carbon", "4-carbon", "gemini-4-carbon":
-			add("gemini-4-carbon")
-		case "neon", "4-neon", "gemini-4-neon":
-			add("gemini-4-neon")
-		default:
-			add(item)
-		}
-	}
-	return resolved
+	return models.Resolve(flagVal)
 }
 
 func init() {

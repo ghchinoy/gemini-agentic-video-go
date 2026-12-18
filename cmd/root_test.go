@@ -40,7 +40,7 @@ func TestSubcommandRegistrationAndA2AMetadata(t *testing.T) {
 		t.Errorf("compareCmd missing --stream flag")
 	}
 
-	subcommands := []string{"example", "run", "compare", "multivideo", "multiturn"}
+	subcommands := []string{"example", "run", "compare", "multivideo", "multiturn", "models", "probe", "matrix"}
 
 	for _, sub := range subcommands {
 		cmd, _, err := RootCmd.Find([]string{sub})
@@ -105,5 +105,20 @@ func TestResolveModelsList(t *testing.T) {
 				t.Errorf("resolveModelsList(%q) diff (-want +got):\n%s", tt.input, diff)
 			}
 		})
+	}
+}
+
+func TestMatrixConflictingFlags(t *testing.T) {
+	prevJSON := jsonFlag
+	prevMD := matrixMarkdown
+	t.Cleanup(func() {
+		jsonFlag = prevJSON
+		matrixMarkdown = prevMD
+	})
+
+	jsonFlag = true
+	matrixMarkdown = true
+	if err := matrixCmd.RunE(matrixCmd, nil); err == nil {
+		t.Errorf("matrixCmd.RunE() with both --json and --markdown = nil, want error")
 	}
 }

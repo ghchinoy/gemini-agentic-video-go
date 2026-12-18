@@ -62,10 +62,21 @@ This analyzes a long-form YouTube video using active timeline navigation and tra
 
 ### Common Commands
 
-List all available tutorial scenarios:
+List all available tutorial scenarios or registered Gemini models:
 
 ```bash
 ./bin/gemini-agentic-video-go example list
+./bin/gemini-agentic-video-go models
+```
+
+Run the full multi-scenario, multi-model benchmark matrix (Scenarios 4, 1, and 3) or probe any model's live Agentic Video capabilities:
+
+```bash
+# Run the built-in 3-scenario matrix across 3.8-flash and the Gemini 4 series
+./bin/gemini-agentic-video-go matrix --models="all" --markdown
+
+# Probe any registered or newly released model ID for live capabilities
+./bin/gemini-agentic-video-go probe --model="gemini-4-hydrogen"
 ```
 
 Run a side-by-side performance benchmark comparing Agentic vs. Static (1 FPS) processing concurrently in parallel goroutines with live elapsed timers and token telemetry:
@@ -200,6 +211,9 @@ make run
 | `make build` | Compiles binary to `./bin/gemini-agentic-video-go` |
 | `make run` | Runs Example 1 (use `ARGS="..."` for custom flags) |
 | `make list` | Lists all tutorial scenarios in the catalog |
+| `make models` | Lists registered Gemini models, aliases, and groups |
+| `make probe` | Probes a model's live Agentic Video capabilities |
+| `make matrix` | Runs the multi-scenario, multi-model benchmark matrix |
 | `make compare` | Runs the Agentic vs. Static performance benchmark |
 | `make multivideo` | Runs multi-video comparative synthesis |
 | `make multiturn` | Runs multi-turn video conversation demonstration |

@@ -382,6 +382,27 @@ gemini-agentic-video-go multiturn \
   --video="https://www.youtube.com/watch?v=LzExSq9DU9w"
 ```
 
+#### 6. `models [flags]`
+Lists the central registry of supported Gemini models, aliases, benchmark groups (`all`, `4`, `flash`, `lite`, `exp`), and `minimal` thinking support:
+```bash
+gemini-agentic-video-go models
+gemini-agentic-video-go models --group=4 --json
+```
+
+#### 7. `probe [flags]`
+Runs a live capability check suite against any model ID (registered or newly released) to verify Agentic Video, Static 1-FPS, SSE streaming, `minimal` thinking, thought summaries, and multi-turn `ThoughtSignature` reuse:
+```bash
+gemini-agentic-video-go probe --model=gemini-4-hydrogen
+gemini-agentic-video-go probe --model=gemini-4-neon --quick --json
+```
+
+#### 8. `matrix [flags]`
+Runs the canonical multi-scenario benchmark suite (Scenario 4 YouTube Short, Scenario 1 54m Earnings Call, and Scenario 3 GCS Trailcam) across multiple models concurrently per scenario, emitting Lipgloss tables, Markdown (`--markdown`), or structured JSON (`--json`):
+```bash
+gemini-agentic-video-go matrix --models=all
+gemini-agentic-video-go matrix --models=4 --scenarios=4,1 --markdown
+```
+
 ---
 
 ## 13. Programmatic Go SDK Reference
